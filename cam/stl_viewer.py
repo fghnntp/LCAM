@@ -35,7 +35,7 @@ class STLViewer3D(QWidget):
         self.actor = None
         self.polydata = None
 
-        self.center_axes_widget = None
+        self.center_axes_widget = []
 
         self.measurement_tools = MeasurementTools(self.renderer, self.render_window)
         self.analysis_tools = ModelAnalysis(self.renderer, self.render_window)
@@ -86,7 +86,7 @@ class STLViewer3D(QWidget):
 
             # 创建映射器和演员
             self.mapper = vtk.vtkPolyDataMapper()
-            self.mapper.SetInputConnection(self.reader.GetOutputPort())
+            self.polydata = self.mapper.SetInputConnection(self.reader.GetOutputPort())
 
             self.actor = vtk.vtkActor()
             self.actor.SetMapper(self.mapper)
@@ -104,7 +104,7 @@ class STLViewer3D(QWidget):
             self.render_window.Render()
 
             self.add_corner_axes()
-            self.add_axes_center()
+            # self.add_axes_center()
             
             return True
             
@@ -182,14 +182,20 @@ class STLViewer3D(QWidget):
             self.center_axes_widget = add_axes_simple(self.renderer)
 
     def show_axes_widget(self):
+        if self.axes_widget is None:
+            return
         self.axes_widget.SetEnabled(1)
         self.interactor.Render()
 
     def hide_axes_widget(self):
+        if self.axes_widget is None:
+            return
         self.axes_widget.SetEnabled(0)
         self.interactor.Render()
 
     def toggle_axes_widget(self):
+        if self.axes_widget is None:
+            return
         if self.axes_widget.GetEnabled():
             self.axes_widget.SetEnabled(0)
         else:
@@ -197,14 +203,53 @@ class STLViewer3D(QWidget):
         self.interactor.Render()
 
     def show_center_axes_widget(self):
-        for wg in self.center_axes_widget:
-            wg.SetEnabled(1)
-        self.interactor.Render()
+        if self.axes_widget is None:
+            return
+        
+        if len(self.center_axes_widget) == 0:
+            self.add_axes_center()
+            self.interactor.Render()
 
     def hide_center_axes_widget(self):
-        for wg in self.center_axes_widget:
-            wg.SetEnabled(0)
+        if self.axes_widget is None:
+            return
+        for actor in self.center_axes_widget:
+            self.renderer.RemoveActor(actor)
+
+        self.center_axes_widget.clear()
         self.interactor.Render()
+
+    def set_view_xy(self,):
+        """设置XY平面视图（俯视图）"""
+        camera = self.renderer.GetActiveCamera()
+        camera.SetPosition(0, 0, 1)    # 在Z轴正上方
+        camera.SetFocalPoint(0, 0, 0)  # 看向原点
+        camera.SetViewUp(0, 1, 0)      # Y轴向上
+        self.renderer.ResetCamera()
+
+    def set_view_xz(self):
+        """设置XZ平面视图（前视图）"""
+        camera = self.renderer.GetActiveCamera()
+        camera.SetPosition(0, 1, 0)    # 在Y轴正前方
+        camera.SetFocalPoint(0, 0, 0)  # 看向原点
+        camera.SetViewUp(0, 0, 1)      # Z轴向上
+        self.renderer.ResetCamera()
+
+    def set_view_yz(self):
+        """设置YZ平面视图（右视图）"""
+        camera = self.renderer.GetActiveCamera()
+        camera.SetPosition(1, 0, 0)    # 在X轴正右方
+        camera.SetFocalPoint(0, 0, 0)  # 看向原点
+        camera.SetViewUp(0, 0, 1)      # Z轴向上
+        self.renderer.ResetCamera()
+
+    def set_view_isometric(self):
+        """设置等轴测视图"""
+        camera = self.renderer.GetActiveCamera()
+        camera.SetPosition(1, 1, 1)    # 等轴测位置
+        camera.SetFocalPoint(0, 0, 0)  # 看向原点
+        camera.SetViewUp(0, 0, 1)      # Z轴向上
+        self.renderer.ResetCamera()
 
     def update_model_display(self, new_polydata):
         """更新模型显示"""
@@ -253,4 +298,5 @@ class STLViewer3D(QWidget):
         elif key == 'c':  # 清除测量
             self.measurement_tools.clear_measurements()
         
+
         

@@ -151,9 +151,10 @@ class ControlPanel(QWidget):
     model_color_changed = pyqtSignal(QColor)
     wireframe_changed = pyqtSignal(bool)
     transparency_changed = pyqtSignal(int)
-    
-    def __init__(self, parent=None):
+
+    def __init__(self, STLViewer3D, parent=None):
         super().__init__(parent)
+        self.stl_viewer = STLViewer3D
         self.setup_ui()
     
     def setup_ui(self):
@@ -178,7 +179,21 @@ class ControlPanel(QWidget):
         self.transparency_slider.valueChanged.connect(self.transparency_changed)
         transparency_layout.addWidget(self.transparency_slider)
         display_layout.addLayout(transparency_layout)
-        
+
+        # 轴显示
+        self.axes_check_layout = QHBoxLayout()
+        self.axes_check_corner = QCheckBox("显示坐标轴")
+        self.axes_check_center = QCheckBox("显示中心轴")
+        self.axes_check_layout.addWidget(self.axes_check_corner)
+        self.axes_check_layout.addWidget(self.axes_check_center)
+        self.axes_check_corner.toggled.connect(lambda checked:
+                                                self.stl_viewer.show_axes_widget() if checked else
+                                                self.stl_viewer.hide_axes_widget())
+        self.axes_check_center.toggled.connect(lambda checked:
+                                                self.stl_viewer.show_center_axes_widget() if checked else
+                                                self.stl_viewer.hide_center_axes_widget())
+        display_layout.addLayout(self.axes_check_layout)
+
         layout.addWidget(display_group)
         
         # 颜色控制组
@@ -334,7 +349,7 @@ class STLManagerMainWindow(QMainWindow):
         splitter.addWidget(self.viewer_3d)
         
         # 右侧面板 - 控制面板
-        self.control_panel = ControlPanel()
+        self.control_panel = ControlPanel(self.viewer_3d)
         splitter.addWidget(self.control_panel)
         
         # 设置分割器比例
@@ -593,6 +608,14 @@ class STLManagerMainWindow(QMainWindow):
     def load_file(self, file_path):
         """加载STL文件"""
         if self.viewer_3d.load_stl_file(file_path):
+            if self.control_panel.axes_check_corner.isChecked():
+                self.viewer_3d.show_axes_widget()
+            else:
+                self.viewer_3d.hide_axes_widget()
+            if self.control_panel.axes_check_center.isChecked():
+                self.viewer_3d.show_center_axes_widget()
+            else:
+                self.viewer_3d.hide_center_axes_widget()
             self.current_file = file_path
             self.add_to_recent_files(file_path)
             self.update_file_info(file_path)
