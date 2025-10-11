@@ -226,6 +226,7 @@ class STLViewer3D(QWidget):
         camera.SetFocalPoint(0, 0, 0)  # 看向原点
         camera.SetViewUp(0, 1, 0)      # Y轴向上
         self.renderer.ResetCamera()
+        self.render_window.Render()
 
     def set_view_xz(self):
         """设置XZ平面视图（前视图）"""
@@ -234,6 +235,7 @@ class STLViewer3D(QWidget):
         camera.SetFocalPoint(0, 0, 0)  # 看向原点
         camera.SetViewUp(0, 0, 1)      # Z轴向上
         self.renderer.ResetCamera()
+        self.render_window.Render()
 
     def set_view_yz(self):
         """设置YZ平面视图（右视图）"""
@@ -242,6 +244,7 @@ class STLViewer3D(QWidget):
         camera.SetFocalPoint(0, 0, 0)  # 看向原点
         camera.SetViewUp(0, 0, 1)      # Z轴向上
         self.renderer.ResetCamera()
+        self.render_window.Render()
 
     def set_view_isometric(self):
         """设置等轴测视图"""
@@ -250,6 +253,7 @@ class STLViewer3D(QWidget):
         camera.SetFocalPoint(0, 0, 0)  # 看向原点
         camera.SetViewUp(0, 0, 1)      # Z轴向上
         self.renderer.ResetCamera()
+        self.render_window.Render()
 
     def update_model_display(self, new_polydata):
         """更新模型显示"""

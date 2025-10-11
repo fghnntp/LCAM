@@ -184,6 +184,8 @@ class ControlPanel(QWidget):
         self.axes_check_layout = QHBoxLayout()
         self.axes_check_corner = QCheckBox("显示坐标轴")
         self.axes_check_center = QCheckBox("显示中心轴")
+        self.axes_check_corner.setChecked(True)
+        self.axes_check_center.setChecked(True)
         self.axes_check_layout.addWidget(self.axes_check_corner)
         self.axes_check_layout.addWidget(self.axes_check_center)
         self.axes_check_corner.toggled.connect(lambda checked:
@@ -193,7 +195,22 @@ class ControlPanel(QWidget):
                                                 self.stl_viewer.show_center_axes_widget() if checked else
                                                 self.stl_viewer.hide_center_axes_widget())
         display_layout.addLayout(self.axes_check_layout)
-
+        
+        # XY YZ XZ视图按钮
+        self.view_buttons_layout = QHBoxLayout()
+        self.ios_view_btn = QPushButton("ISO 视图")
+        self.xy_view_btn = QPushButton("XY 视图")
+        self.yz_view_btn = QPushButton("YZ 视图")
+        self.xz_view_btn = QPushButton("XZ 视图")
+        self.view_buttons_layout.addWidget(self.ios_view_btn)
+        self.view_buttons_layout.addWidget(self.xy_view_btn)
+        self.view_buttons_layout.addWidget(self.yz_view_btn)
+        self.view_buttons_layout.addWidget(self.xz_view_btn)
+        display_layout.addLayout(self.view_buttons_layout)
+        self.ios_view_btn.clicked.connect(self.stl_viewer.set_view_isometric)
+        self.xy_view_btn.clicked.connect(self.stl_viewer.set_view_xy)
+        self.yz_view_btn.clicked.connect(self.stl_viewer.set_view_yz)
+        self.xz_view_btn.clicked.connect(self.stl_viewer.set_view_xz)
         layout.addWidget(display_group)
         
         # 颜色控制组
@@ -616,6 +633,7 @@ class STLManagerMainWindow(QMainWindow):
                 self.viewer_3d.show_center_axes_widget()
             else:
                 self.viewer_3d.hide_center_axes_widget()
+            self.viewer_3d.set_view_isometric()
             self.current_file = file_path
             self.add_to_recent_files(file_path)
             self.update_file_info(file_path)
