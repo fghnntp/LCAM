@@ -1,0 +1,256 @@
+import os
+from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
+                             QHBoxLayout, QSplitter, QTreeWidget, QTreeWidgetItem,
+                             QListWidget, QListWidgetItem, QTabWidget, QPushButton,
+                             QToolBar, QAction, QFileDialog, QMessageBox, QLabel,
+                             QStatusBar, QDockWidget, QMenu, QMenuBar, QSlider,
+                             QFrame, QColorDialog, QCheckBox, QGroupBox)
+from PyQt5.QtCore import Qt, QSize, pyqtSignal
+from PyQt5.QtGui import QIcon, QPalette, QColor
+import vtk
+from vtk.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
+from vtk.util.colors import *
+from vtk_axis_show import *
+
+from advanced_rendering import AdvancedRendering
+from measurement_tools import MeasurementTools
+from model_analysis import ModelAnalysis
+from model_processing import ModelProcessing
+from visualization_enhancements import VisualizationEnhancements
+
+class STLViewer3D(QWidget):
+    """3D STL 查看器组件"""
+    
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.renderer = vtk.vtkRenderer()
+        self.render_window = vtk.vtkRenderWindow()
+        self.interactor = None
+        self.current_actors = []
+        self.current_file = None
+        self.axes_widget = None
+
+        self.reader = None
+        self.mapper = None
+        self.actor = None
+        self.polydata = None
+
+        self.center_axes_widget = None
+
+        self.measurement_tools = MeasurementTools(self.renderer, self.render_window)
+        self.analysis_tools = ModelAnalysis(self.renderer, self.render_window)
+        self.visualization_enhancements = VisualizationEnhancements(self.renderer, self.render_window)
+        self.processing_tools = ModelProcessing(self.renderer, self.render_window)
+        self.rendering_tools = AdvancedRendering(self.renderer, self.render_window)
+        
+        self.setup_ui()
+        self.setup_renderer()
+    
+    def setup_ui(self):
+        """设置UI"""
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        
+        # 创建VTK渲染窗口
+        self.vtk_widget = QVTKRenderWindowInteractor(self)
+        self.render_window = self.vtk_widget.GetRenderWindow()
+        self.render_window.AddRenderer(self.renderer)
+        
+        self.interactor = self.render_window.GetInteractor()
+        self.interactor.SetInteractorStyle(vtk.vtkInteractorStyleTrackballCamera())
+        
+        layout.addWidget(self.vtk_widget)
+    
+    def setup_renderer(self):
+        """设置渲染器"""
+        self.renderer.SetBackground(0.1, 0.1, 0.2)
+        self.renderer.GradientBackgroundOn()
+        self.renderer.SetBackground2(0.3, 0.3, 0.5)
+        
+        self.render_window.Render()
+    
+    def load_stl_file(self, file_path):
+        """加载STL文件"""
+        if not os.path.exists(file_path):
+            QMessageBox.warning(self, "错误", f"文件不存在: {file_path}")
+            return False
+        
+        try:
+            # 清除之前的模型
+            self.clear_scene()
+            
+            # 读取STL文件
+            self.reader = vtk.vtkSTLReader()
+            self.reader.SetFileName(file_path)
+            self.reader.Update()
+
+            # 创建映射器和演员
+            self.mapper = vtk.vtkPolyDataMapper()
+            self.mapper.SetInputConnection(self.reader.GetOutputPort())
+
+            self.actor = vtk.vtkActor()
+            self.actor.SetMapper(self.mapper)
+            self.actor.GetProperty().SetColor(0.8, 0.8, 0.9)
+            self.actor.GetProperty().SetSpecular(0.5)
+            self.actor.GetProperty().SetSpecularPower(30)
+
+            # 添加到场景
+            self.renderer.AddActor(self.actor)
+            self.current_actors.append(self.actor)
+            self.current_file = file_path
+            
+            # 重置相机并渲染
+            self.renderer.ResetCamera()
+            self.render_window.Render()
+
+            self.add_corner_axes()
+            self.add_axes_center()
+            
+            return True
+            
+        except Exception as e:
+            QMessageBox.critical(self, "错误", f"加载STL文件失败: {str(e)}")
+            return False
+    
+    def clear_scene(self):
+        """清除场景"""
+        for actor in self.current_actors:
+            self.renderer.RemoveActor(actor)
+        self.current_actors.clear()
+        self.current_file = None
+        self.render_window.Render()
+    
+    def set_background_color(self, color):
+        """设置背景颜色"""
+        self.renderer.SetBackground(color.redF(), color.greenF(), color.blueF())
+        self.render_window.Render()
+    
+    def set_model_color(self, color):
+        """设置模型颜色"""
+        if self.current_actors:
+            for actor in self.current_actors:
+                actor.GetProperty().SetColor(color.redF(), color.greenF(), color.blueF())
+            self.render_window.Render()
+    
+    def set_wireframe_mode(self, enabled):
+        """设置线框模式"""
+        if self.current_actors:
+            for actor in self.current_actors:
+                if enabled:
+                    actor.GetProperty().SetRepresentationToWireframe()
+                else:
+                    actor.GetProperty().SetRepresentationToSurface()
+            self.render_window.Render()
+    
+    def set_transparency(self, value):
+        """设置透明度"""
+        if self.current_actors:
+            opacity = value / 100.0
+            for actor in self.current_actors:
+                actor.GetProperty().SetOpacity(opacity)
+            self.render_window.Render()
+
+    def add_corner_axes(self, style="axes"):
+        """
+        在左下角添加坐标轴
+        style: "axes", "cube"
+        """
+        if style == "axes":
+            self.axes_widget = add_axes_bottom_left(
+                self.renderer, self.render_window, self.interactor
+            )
+        elif style == "cube":
+            self.axes_widget = add_cube_axes_bottom_left(
+                self.renderer, self.render_window, self.interactor
+            )
+        
+
+    def add_axes_center(self, method="custom"):
+        """
+        可靠的坐标轴显示方法
+        method: "simple", "widget", "cube", "custom"
+        """
+        if method == "simple":
+            self.center_axes_widget = add_axes_simple(self.renderer)
+        elif method == "widget":
+            self.center_axes_widget = add_axes_widget_fixed(self.renderer, self.render_window, self.interactor)
+        elif method == "cube":
+            self.center_axes_widget = add_cube_axes(self.renderer, self.mapper)
+        elif method == "custom":
+            self.center_axes_widget = add_custom_axes(self.renderer)
+        else:
+            self.center_axes_widget = add_axes_simple(self.renderer)
+
+    def show_axes_widget(self):
+        self.axes_widget.SetEnabled(1)
+        self.interactor.Render()
+
+    def hide_axes_widget(self):
+        self.axes_widget.SetEnabled(0)
+        self.interactor.Render()
+
+    def toggle_axes_widget(self):
+        if self.axes_widget.GetEnabled():
+            self.axes_widget.SetEnabled(0)
+        else:
+            self.axes_widget.SetEnabled(1)
+        self.interactor.Render()
+
+    def show_center_axes_widget(self):
+        for wg in self.center_axes_widget:
+            wg.SetEnabled(1)
+        self.interactor.Render()
+
+    def hide_center_axes_widget(self):
+        for wg in self.center_axes_widget:
+            wg.SetEnabled(0)
+        self.interactor.Render()
+
+    def update_model_display(self, new_polydata):
+        """更新模型显示"""
+        if self.actor:
+            self.renderer.RemoveActor(self.actor)
+        
+        self.polydata = new_polydata
+        self.mapper.SetInputData(self.polydata)
+        
+        self.actor = vtk.vtkActor()
+        self.actor.SetMapper(self.mapper)
+        self.actor.GetProperty().SetColor(0.8, 0.8, 0.9)
+        
+        self.renderer.AddActor(self.actor)
+        self.render_window.Render()
+
+    def vtk_control(self, key):
+        """设置键盘控制"""
+        if key == 's':  # 显示统计信息
+            if self.polydata:
+                self.analysis_tools.show_statistics(self.polydata)
+        
+        elif key == 'h':  # 检测孔洞
+            if self.polydata:
+                self.analysis_tools.find_holes(self.polydata)
+        
+        elif key == 'm':  # 检查流形
+            if self.polydata:
+                self.analysis_tools.check_manifold(self.polydata)
+        
+        elif key == 'd':  # 简化模型
+            if self.polydata:
+                self.polydata = self.processing_tools.decimate_model(self.polydata, 0.5)
+                self.update_model_display(self.polydata)
+        
+        elif key == 'o':  # 显示轮廓
+            if self.polydata:
+                self.rendering_tools.create_outline(self.polydata)
+        
+        elif key == 't':  # 切换透明度
+            if self.actor:
+                current_opacity = self.actor.GetProperty().GetOpacity()
+                new_opacity = 0.3 if current_opacity > 0.5 else 1.0
+                self.rendering_tools.set_transparency(self.actor, new_opacity)
+        
+        elif key == 'c':  # 清除测量
+            self.measurement_tools.clear_measurements()
+        
+        
