@@ -207,12 +207,43 @@ class ControlPanel(QWidget):
         self.view_buttons_layout.addWidget(self.yz_view_btn)
         self.view_buttons_layout.addWidget(self.xz_view_btn)
         display_layout.addLayout(self.view_buttons_layout)
+        # 添加分隔线
+        view_separator = QFrame()
+        view_separator.setFrameShape(QFrame.HLine)  # 水平线
+        view_separator.setFrameShadow(QFrame.Sunken)
+        view_separator.setLineWidth(1)
+        view_separator.setMidLineWidth(0)
+        display_layout.addWidget(view_separator)
+
         self.ios_view_btn.clicked.connect(self.stl_viewer.set_view_isometric)
         self.xy_view_btn.clicked.connect(self.stl_viewer.set_view_xy)
         self.yz_view_btn.clicked.connect(self.stl_viewer.set_view_yz)
         self.xz_view_btn.clicked.connect(self.stl_viewer.set_view_xz)
+
+        # 平滑模型按钮 简化模型按钮 填充孔洞按钮 清理模型按钮
+        self.processing_layout = QHBoxLayout()
+
+        self.smooth_btn = QPushButton("平滑模型")
+        self.simplify_btn = QPushButton("简化模型")
+        self.fill_holes_btn = QPushButton("填充孔洞")
+        self.clean_btn = QPushButton("清理模型")
+
+        self.processing_layout.addWidget(self.smooth_btn)
+        self.processing_layout.addWidget(self.simplify_btn)
+        self.processing_layout.addWidget(self.fill_holes_btn)
+        self.processing_layout.addWidget(self.clean_btn)
+
+        display_layout.addLayout(self.processing_layout)
+
+        self.smooth_btn.clicked.connect(lambda: self.stl_viewer.smooth_model())
+        self.simplify_btn.clicked.connect(lambda: self.stl_viewer.decimate_model())
+        self.fill_holes_btn.clicked.connect(lambda: self.stl_viewer.fill_holes())
+        self.clean_btn.clicked.connect(lambda: self.stl_viewer.clean_model())
+
         layout.addWidget(display_group)
-        
+
+
+
         # 颜色控制组
         color_group = QGroupBox("颜色控制")
         color_layout = QVBoxLayout(color_group)

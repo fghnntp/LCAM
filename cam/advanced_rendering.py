@@ -38,7 +38,7 @@ class AdvancedRendering:
         outline_actor.GetProperty().SetLineWidth(2)
         
         self.renderer.AddActor(outline_actor)
-        self.render_window.Render()
+        # self.render_window.Render()
         
         return outline_actor
     

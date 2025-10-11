@@ -31,6 +31,8 @@ class ModelAnalysis:
         info += f"Surface Area: {mass_properties.GetSurfaceArea():.2f}\n"
         info += f"Volume: {mass_properties.GetVolume():.2f}\n"
 
+        print(info)
+
         return info
     
     def check_manifold(self, polydata):

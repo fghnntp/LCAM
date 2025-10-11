@@ -118,6 +118,8 @@ class STLViewer3D(QWidget):
     
     def clear_scene(self):
         """清除场景"""
+        if self.actor:
+            self.renderer.RemoveActor(self.actor)
         for actor in self.current_actors:
             self.renderer.RemoveActor(actor)
         self.current_actors.clear()
@@ -258,6 +260,8 @@ class STLViewer3D(QWidget):
         camera.SetViewUp(0, 0, 1)      # Z轴向上
         self.renderer.ResetCamera()
         self.render_window.Render()
+        if self.polydata:
+                self.current_actors.append(self.rendering_tools.create_outline(self.polydata))
 
     def update_model_display(self, new_polydata):
         """更新模型显示"""
@@ -279,6 +283,31 @@ class STLViewer3D(QWidget):
         if self.polydata:
             return self.analysis_tools.show_statistics(self.polydata)
         return "No model loaded."
+
+    def smooth_model(self):
+        """平滑模型"""
+        if self.polydata:
+            self.polydata = self.processing_tools.smooth_model(self.polydata)
+            self.update_model_display(self.polydata)
+
+    def decimate_model(self):
+        """简化模型"""
+        if self.polydata:
+            self.polydata = self.processing_tools.decimate_model(self.polydata)
+            self.update_model_display(self.polydata)
+        
+    def fill_holes(self):
+        """填补孔洞"""
+        if self.polydata:
+            self.polydata = self.processing_tools.fill_holes(self.polydata)
+            self.update_model_display(self.polydata)
+    
+    def clean_model(self):
+        """清理模型"""
+        if self.polydata:
+            self.polydata = self.processing_tools.clean_model(self.polydata)
+            self.update_model_display(self.polydata)
+    
 
     def vtk_control(self, key):
         """设置键盘控制"""
