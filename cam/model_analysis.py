@@ -8,28 +8,30 @@ class ModelAnalysis:
         
     def show_statistics(self, polydata):
         """显示模型统计信息"""
-        print("\n=== Model Statistics ===")
-        print(f"Number of Points: {polydata.GetNumberOfPoints()}")
-        print(f"Number of Cells: {polydata.GetNumberOfCells()}")
-        print(f"Number of Polys: {polydata.GetNumberOfPolys()}")
+        info = "=== Model Statistics ===\n"
+        info += f"Number of Points: {polydata.GetNumberOfPoints()}\n"
+        info += f"Number of Cells: {polydata.GetNumberOfCells()}\n"
+        info += f"Number of Polys: {polydata.GetNumberOfPolys()}\n"
         
         # 边界框信息
         bounds = polydata.GetBounds()
-        print(f"Bounds: X({bounds[0]:.2f}, {bounds[1]:.2f}) "
-              f"Y({bounds[2]:.2f}, {bounds[3]:.2f}) "
-              f"Z({bounds[4]:.2f}, {bounds[5]:.2f})")
+        info += f"Bounds:\nX({bounds[0]:.2f}, {bounds[1]:.2f})\n"
+        info += f"Y({bounds[2]:.2f}, {bounds[3]:.2f})\n"
+        info += f"Z({bounds[4]:.2f}, {bounds[5]:.2f})\n"
         
         # 计算尺寸
         width = bounds[1] - bounds[0]
         height = bounds[3] - bounds[2]
         depth = bounds[5] - bounds[4]
-        print(f"Dimensions: {width:.2f} x {height:.2f} x {depth:.2f}")
+        info += f"Dimensions: {width:.2f} x {height:.2f} x {depth:.2f}\n"
         
         # 表面积和体积
         mass_properties = vtk.vtkMassProperties()
         mass_properties.SetInputData(polydata)
-        print(f"Surface Area: {mass_properties.GetSurfaceArea():.2f}")
-        print(f"Volume: {mass_properties.GetVolume():.2f}")
+        info += f"Surface Area: {mass_properties.GetSurfaceArea():.2f}\n"
+        info += f"Volume: {mass_properties.GetVolume():.2f}\n"
+
+        return info
     
     def check_manifold(self, polydata):
         """检查模型是否为流形"""

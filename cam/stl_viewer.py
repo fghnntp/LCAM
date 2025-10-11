@@ -86,7 +86,8 @@ class STLViewer3D(QWidget):
 
             # 创建映射器和演员
             self.mapper = vtk.vtkPolyDataMapper()
-            self.polydata = self.mapper.SetInputConnection(self.reader.GetOutputPort())
+            self.polydata = self.reader.GetOutput()
+            self.mapper.SetInputData(self.polydata)
 
             self.actor = vtk.vtkActor()
             self.actor.SetMapper(self.mapper)
@@ -98,12 +99,15 @@ class STLViewer3D(QWidget):
             self.renderer.AddActor(self.actor)
             self.current_actors.append(self.actor)
             self.current_file = file_path
-            
-            # 重置相机并渲染
-            self.renderer.ResetCamera()
-            self.render_window.Render()
 
             self.add_corner_axes()
+
+            self.set_view_isometric()
+            
+            # 重置相机并渲染
+            # self.renderer.ResetCamera()
+            # self.render_window.Render()
+
             # self.add_axes_center()
             
             return True
@@ -269,6 +273,12 @@ class STLViewer3D(QWidget):
         
         self.renderer.AddActor(self.actor)
         self.render_window.Render()
+
+    def get_model_statistics(self):
+        """获取模型统计信息"""
+        if self.polydata:
+            return self.analysis_tools.show_statistics(self.polydata)
+        return "No model loaded."
 
     def vtk_control(self, key):
         """设置键盘控制"""

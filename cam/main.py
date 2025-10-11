@@ -633,7 +633,10 @@ class STLManagerMainWindow(QMainWindow):
                 self.viewer_3d.show_center_axes_widget()
             else:
                 self.viewer_3d.hide_center_axes_widget()
-            self.viewer_3d.set_view_isometric()
+
+            self.control_panel.wireframe_check.setChecked(False)
+            self.control_panel.transparency_slider.setValue(100)
+            
             self.current_file = file_path
             self.add_to_recent_files(file_path)
             self.update_file_info(file_path)
@@ -649,7 +652,8 @@ class STLManagerMainWindow(QMainWindow):
             info_text = f"""文件: {os.path.basename(file_path)}
 路径: {file_path}
 大小: {get_file_size_detailed(file_path, precision=2)}
-修改时间: {format_file_time(file_path)}"""
+修改时间: {format_file_time(file_path)}\n"""
+            info_text += self.viewer_3d.get_model_statistics()
             
             self.control_panel.update_model_info(info_text)
             
