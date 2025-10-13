@@ -16,17 +16,17 @@ class CAMProcessor():
         print(ocl.version())
         return ocl.version()
         
-    def load_stl_file(self, file_path: str) -> bool:
+    def load_stl_file(self, file_path: str):
         """加载STL文件"""
         try:
             stl = camvtk.STLSurf(file_path)
             polydata = stl.src.GetOutput()
             self.stl_surface = ocl.STLSurf()
             camvtk.vtkPolyData2OCLSTL(polydata, self.stl_surface)
-            return True
+            return polydata
         except Exception as e:
             print(f"加载STL文件失败: {e}")
-            return False
+            return None
     
     def load_stl_from_vtk_polydata(self, polydata: vtk.vtkPolyData) -> bool:
         """从VTK PolyData加载STL"""
@@ -72,7 +72,7 @@ class CAMProcessor():
         self.cl_points = [ocl.CLPoint(x, y, z) for x, y, z in points]
         return self.cl_points
     
-    def calculate_toolpaths(self) -> Tuple[List[ocl.CLPoint], float]:
+    def calculate_toolpaths(self):
         """计算刀具路径"""
         if not all([self.stl_surface, self.cutter, self.cl_points]):
             raise ValueError("请先设置STL模型、刀具和CL点")
@@ -94,7 +94,7 @@ class CAMProcessor():
         result_points = self.batch_drop_cutter.getCLPoints()
         
         print(f"刀具路径计算完成，耗时: {calc_time:.2f} 秒")
-        return result_points, calc_time
+        return result_points
     
     def get_bounds_from_polydata(self, polydata: vtk.vtkPolyData, margin: float = 5.0) -> Tuple:
         """从PolyData获取边界"""

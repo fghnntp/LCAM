@@ -361,15 +361,51 @@ class STLViewer3D(QWidget):
         print("Starting tool path generation...")
         from cam_processor import CAMProcessor
         process = CAMProcessor()
-        process.load_stl_file(self.current_file)
-        process.set_cutter("ball", 15, 5)
+        self.cl_poly = process.load_stl_file(self.current_file)
+        process.set_cutter("ball", 10, 10)
         print("tool and stl loaded.")
-        process.generate_cl_points_grid(-100, 100, -100, 100, 5, 0.3, 0.3)
+        process.generate_cl_points_grid(-100, 100, -100, 100, -20, 0.3, 0.3)
         print("tool grid generation completed.")
-        cl_data = process.calculate_toolpaths()
-        print(cl_data)
-        return cl_data
+        self.cl_data = process.calculate_toolpaths()
         
+
+        points = vtk.vtkPoints()
+        cellArr = vtk.vtkCellArray()
+        #Colors = vtk.vtkUnsignedCharArray()
+        #Colors.SetNumberOfComponents(3)
+        #Colors.SetName("Colors")
+
+        n=0
+        for p in self.cl_data:
+            vert = vtk.vtkVertex()
+            points.InsertNextPoint(p.x, p.y, p.z)
+            vert.GetPointIds().SetId(0,n)
+            cellArr.InsertNextCell( vert )
+            #col = clColor(p.cc())
+            #Colors.InsertNextTuple3( float(255)*col[0], float(255)*col[1], float(255)*col[2] )
+            n=n+1
+
+        polydata= vtk.vtkPolyData()
+        polydata.SetPoints(points)
+        polydata.SetVerts( cellArr )
+        #polydata.GetPointData().SetScalars(Colors)
+
+        polydata.Modified()
+        #polydata.Update() # https://www.vtk.org/Wiki/VTK/VTK_6_Migration/Removal_of_Update
+        # mapper = vtk.vtkPolyDataMapper()
+        # mapper.SetInputData()
+        # self.SetMapper(self.mapper)
+        mapper = vtk.vtkPolyDataMapper()
+        mapper.SetInputData(polydata)
+        actor = vtk.vtkActor()
+        actor.SetMapper(mapper)
+        self.renderer.AddActor(actor)
+        self.current_actors['toolpath'] = actor
+        #self.SetColor(color)
+
+        return self.cl_data
+    
+
 
     def vtk_control(self, key):
         """设置键盘控制"""
