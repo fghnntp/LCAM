@@ -1,7 +1,6 @@
 # %%
 import sys
 import os
-os.environ['QT_QPA_PLATFORM'] = 'xcb'
 
 import math
 import datetime
@@ -14,6 +13,39 @@ from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
 from PyQt5.QtCore import Qt, QSize, pyqtSignal
 from PyQt5.QtGui import QIcon, QPalette, QColor
 from stl_viewer import STLViewer3D
+
+import platform
+
+def get_platform_info():
+    """获取详细的平台信息"""
+    system = platform.system().lower()
+    release = platform.release()
+    version = platform.version()
+    machine = platform.machine()
+    
+    print(f"操作系统: {system}")
+    print(f"版本: {release}")
+    print(f"详细版本: {version}")
+    print(f"架构: {machine}")
+    
+    return system
+
+def check_platform():
+    """检查当前平台"""
+    system = platform.system().lower()
+    
+    if system == "windows":
+        print("运行在 Windows 系统上")
+        return "windows"
+    elif system == "darwin":
+        print("运行在 macOS 系统上")
+        return "macos"
+    elif system == "linux":
+        print("运行在 Linux 系统上")
+        return "linux"
+    else:
+        print(f"运行在其他系统上: {system}")
+        return system
 
 
 
@@ -161,6 +193,16 @@ class ControlPanel(QWidget):
         self.stl_viewer = STLViewer3D
         self.setup_ui()
     
+    def rst_ui(self):
+        """重置UI"""
+        self.wireframe_check.setChecked(False)
+        self.outline_check.setChecked(False)
+        self.transparency_slider.setValue(100)
+        self.bg_color_btn.setStyleSheet("background-color: #1a1a2e;")
+        self.model_color_btn.setStyleSheet("background-color: #ccccff;")
+        self.axes_check_corner.setChecked(True)
+        self.axes_check_center.setChecked(True)
+
     def setup_ui(self):
         """设置UI"""
         layout = QVBoxLayout(self)
@@ -246,10 +288,10 @@ class ControlPanel(QWidget):
 
         display_layout.addLayout(self.processing_layout)
 
-        self.smooth_btn.clicked.connect(lambda: self.stl_viewer.smooth_model())
-        self.simplify_btn.clicked.connect(lambda: self.stl_viewer.decimate_model())
-        self.fill_holes_btn.clicked.connect(lambda: self.stl_viewer.fill_holes())
-        self.clean_btn.clicked.connect(lambda: self.stl_viewer.clean_model())
+        self.smooth_btn.clicked.connect(self.smooth_model)
+        self.simplify_btn.clicked.connect(self.decimate_model)
+        self.fill_holes_btn.clicked.connect(self.fill_holes)
+        self.clean_btn.clicked.connect(self.clean_model)
 
         layout.addWidget(display_group)
 
@@ -294,6 +336,26 @@ class ControlPanel(QWidget):
         layout.addWidget(info_group)
         
         layout.addStretch()
+
+    def smooth_model(self):
+        """平滑模型"""
+        self.stl_viewer.smooth_model()
+        self.rst_ui()
+
+    def decimate_model(self):
+        """简化模型"""
+        self.stl_viewer.decimate_model()
+        self.rst_ui()
+
+    def fill_holes(self):
+        """填充孔洞"""
+        self.stl_viewer.fill_holes()
+        self.rst_ui()
+    
+    def clean_model(self):
+        """清理模型"""
+        self.stl_viewer.clean_model()
+        self.rst_ui()
     
     def change_background_color(self):
         """改变背景颜色"""
@@ -742,6 +804,11 @@ class STLManagerMainWindow(QMainWindow):
 
 def main():
     """主函数"""
+
+    system = get_platform_info()
+    if system == "linux":
+        os.environ['QT_QPA_PLATFORM'] = 'xcb'
+    
     app = QApplication(sys.argv)
     
     # 设置应用程序属性

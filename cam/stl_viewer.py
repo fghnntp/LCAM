@@ -1,5 +1,4 @@
 import os
-os.environ['QT_QPA_PLATFORM'] = 'xcb'
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                              QHBoxLayout, QSplitter, QTreeWidget, QTreeWidgetItem,
                              QListWidget, QListWidgetItem, QTabWidget, QPushButton,
@@ -13,11 +12,11 @@ from vtk.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
 from vtk.util.colors import *
 from vtk_axis_show import *
 
-from advanced_rendering import AdvancedRendering
-from measurement_tools import MeasurementTools
-from model_analysis import ModelAnalysis
-from model_processing import ModelProcessing
-from visualization_enhancements import VisualizationEnhancements
+from stl_tools.advanced_rendering import AdvancedRendering
+from stl_tools.measurement_tools import MeasurementTools
+from stl_tools.model_analysis import ModelAnalysis
+from stl_tools.model_processing import ModelProcessing
+from stl_tools.visualization_enhancements import VisualizationEnhancements
 
 class STLViewer3D(QWidget):
     """3D STL 查看器组件"""
@@ -102,13 +101,52 @@ class STLViewer3D(QWidget):
             self.current_file = file_path
 
             self.add_corner_axes()
-
             self.set_view_isometric()
             
             return True
             
         except Exception as e:
             QMessageBox.critical(self, "错误", f"加载STL文件失败: {str(e)}")
+            return False
+
+    def load_cl_points(self, cl_points):
+        """加载CL点"""
+        try:
+            point_polydata = vtk.vtkPolyData()
+            points = vtk.vtkPoints()
+            cellArr = vtk.vtkCellArray()
+
+            n=0
+            for p in cl_points:
+                vert = vtk.vtkVertex()
+                points.InsertNextPoint(p.x, p.y, p.z)
+                vert.GetPointIds().SetId(0,n)
+                cellArr.InsertNextCell( vert )
+                n=n+1
+
+            polydata= vtk.vtkPolyData()
+            polydata.SetPoints(points)
+            polydata.SetVerts( cellArr )
+
+            polydata.Modified()
+
+            # 创建Mapper
+            mapper = vtk.vtkPolyDataMapper()
+            mapper.SetInputData(polydata)
+            
+            # 创建Actor
+            actor = vtk.vtkActor()
+            actor.SetMapper(mapper)
+            actor.GetProperty().SetPointSize(2)
+            actor.GetProperty().SetColor(1,0,0)  # 红色
+            self.renderer.AddActor(actor)
+
+            self.render_window.Render()
+            
+            return True
+            
+        except Exception as e:
+            QMessageBox.critical(self, "错误", f"加载CL点失败: {str(e)}")
             return False
     
     def clear_scene(self):
@@ -258,6 +296,7 @@ class STLViewer3D(QWidget):
         """更新模型显示"""
         if self.actor:
             self.renderer.RemoveActor(self.actor)
+            self.current_actors.pop('main', None)
         
         self.polydata = new_polydata
         self.mapper.SetInputData(self.polydata)
@@ -267,6 +306,8 @@ class STLViewer3D(QWidget):
         self.actor.GetProperty().SetColor(0.8, 0.8, 0.9)
         
         self.renderer.AddActor(self.actor)
+        self.current_actors['main'] = self.actor
+        
         self.render_window.Render()
 
     def get_model_statistics(self):
