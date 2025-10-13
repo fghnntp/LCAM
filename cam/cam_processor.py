@@ -4,9 +4,8 @@ from typing import List, Tuple, Optional
 import numpy as np
 from opencamlib import ocl, pyocl, camvtk
 
-class CAMProcessor:
+class CAMProcessor():
     """OpenCAMLib CAM处理器基类"""
-    
     def __init__(self):
         self.stl_surface = None
         self.cutter = None
@@ -20,8 +19,10 @@ class CAMProcessor:
     def load_stl_file(self, file_path: str) -> bool:
         """加载STL文件"""
         try:
+            stl = camvtk.STLSurf(file_path)
+            polydata = stl.src.GetOutput()
             self.stl_surface = ocl.STLSurf()
-            camvtk.STLSurf(file_path, self.stl_surface)
+            camvtk.vtkPolyData2OCLSTL(polydata, self.stl_surface)
             return True
         except Exception as e:
             print(f"加载STL文件失败: {e}")
@@ -58,13 +59,11 @@ class CAMProcessor:
             print(f"设置刀具失败: {e}")
             return False
     
-    def generate_cl_points_grid(self, bounds: Tuple[float, float, float, float, float], 
-                              step_xy: Tuple[float, float], z_height: float) -> List[ocl.CLPoint]:
+    def generate_cl_points_grid(self, minx, maxx, miny, maxy, z, step_x, step_y):
         """生成网格状CL点"""
-        minx, maxx, miny, maxy, z = bounds
-        dx, dy = step_xy
-        
-        cl_points = pyocl.CLPointGrid(minx, dx, maxx, miny, dy, maxy, z)
+        print(f"生成网格点: X({minx}, {maxx}, step={step_x}), Y({miny}, {maxy}, step={step_y}), Z={z}")
+
+        cl_points = pyocl.CLPointGrid(minx, step_x, maxx, miny, step_y, maxy, z)
         self.cl_points = cl_points
         return cl_points
     

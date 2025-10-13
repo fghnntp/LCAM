@@ -3,11 +3,11 @@ import vtk
 from vtk.util.colors import *
 import os
 
-from advanced_rendering import AdvancedRendering
-from measurement_tools import MeasurementTools
-from model_analysis import ModelAnalysis
-from model_processing import ModelProcessing
-from visualization_enhancements import VisualizationEnhancements
+from cam.stl_tools.advanced_rendering import AdvancedRendering
+from cam.stl_tools.measurement_tools import MeasurementTools
+from cam.stl_tools.model_analysis import ModelAnalysis
+from cam.stl_tools.model_processing import ModelProcessing
+from cam.stl_tools.visualization_enhancements import VisualizationEnhancements
 
 class EnhancedSTLViewer:
     def __init__(self):

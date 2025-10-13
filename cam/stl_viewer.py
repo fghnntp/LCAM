@@ -356,6 +356,21 @@ class STLViewer3D(QWidget):
             self.renderer.RemoveActor(outline_actor)
             self.render_window.Render()
 
+    def tool_path_generation(self, toolpath_data, postprocessor_data):
+        """刀路生成"""
+        print("Starting tool path generation...")
+        from cam_processor import CAMProcessor
+        process = CAMProcessor()
+        process.load_stl_file(self.current_file)
+        process.set_cutter("ball", 15, 5)
+        print("tool and stl loaded.")
+        process.generate_cl_points_grid(-100, 100, -100, 100, 5, 0.3, 0.3)
+        print("tool grid generation completed.")
+        cl_data = process.calculate_toolpaths()
+        print(cl_data)
+        return cl_data
+        
+
     def vtk_control(self, key):
         """设置键盘控制"""
         if key == 's':  # 显示统计信息
