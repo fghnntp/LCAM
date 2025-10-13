@@ -1,6 +1,8 @@
 # %%
 import sys
 import os
+os.environ['QT_QPA_PLATFORM'] = 'xcb'
+
 import math
 import datetime
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
@@ -12,6 +14,8 @@ from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
 from PyQt5.QtCore import Qt, QSize, pyqtSignal
 from PyQt5.QtGui import QIcon, QPalette, QColor
 from stl_viewer import STLViewer3D
+
+
 
 # 功能函数
 def format_file_size_advanced(size_bytes, precision=2, use_si_units=False):
@@ -165,11 +169,18 @@ class ControlPanel(QWidget):
         display_group = QGroupBox("显示控制")
         display_layout = QVBoxLayout(display_group)
         
+        self.outer_layout = QHBoxLayout()
         # 线框模式
         self.wireframe_check = QCheckBox("线框模式")
         self.wireframe_check.toggled.connect(self.wireframe_changed)
-        display_layout.addWidget(self.wireframe_check)
-        
+        self.outline_check = QCheckBox("显示轮廓")
+        self.outline_check.toggled.connect(lambda checked: self.stl_viewer.create_outline() if checked else self.stl_viewer.remove_outline())
+        self.outline_check.setChecked(False)
+
+        self.outer_layout.addWidget(self.wireframe_check)
+        self.outer_layout.addWidget(self.outline_check)
+        display_layout.addLayout(self.outer_layout)
+
         # 透明度控制
         transparency_layout = QHBoxLayout()
         transparency_layout.addWidget(QLabel("透明度:"))

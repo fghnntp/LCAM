@@ -1,4 +1,5 @@
 import os
+os.environ['QT_QPA_PLATFORM'] = 'xcb'
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                              QHBoxLayout, QSplitter, QTreeWidget, QTreeWidgetItem,
                              QListWidget, QListWidgetItem, QTabWidget, QPushButton,
@@ -26,7 +27,7 @@ class STLViewer3D(QWidget):
         self.renderer = vtk.vtkRenderer()
         self.render_window = vtk.vtkRenderWindow()
         self.interactor = None
-        self.current_actors = []
+        self.current_actors = {}
         self.current_file = None
         self.axes_widget = None
 
@@ -97,18 +98,12 @@ class STLViewer3D(QWidget):
 
             # 添加到场景
             self.renderer.AddActor(self.actor)
-            self.current_actors.append(self.actor)
+            self.current_actors['main'] = self.actor
             self.current_file = file_path
 
             self.add_corner_axes()
 
             self.set_view_isometric()
-            
-            # 重置相机并渲染
-            # self.renderer.ResetCamera()
-            # self.render_window.Render()
-
-            # self.add_axes_center()
             
             return True
             
@@ -120,8 +115,9 @@ class STLViewer3D(QWidget):
         """清除场景"""
         if self.actor:
             self.renderer.RemoveActor(self.actor)
-        for actor in self.current_actors:
-            self.renderer.RemoveActor(actor)
+        
+        for value in self.current_actors.values():
+            self.renderer.RemoveActor(value)
         self.current_actors.clear()
         self.current_file = None
         self.render_window.Render()
@@ -133,28 +129,25 @@ class STLViewer3D(QWidget):
     
     def set_model_color(self, color):
         """设置模型颜色"""
-        if self.current_actors:
-            for actor in self.current_actors:
-                actor.GetProperty().SetColor(color.redF(), color.greenF(), color.blueF())
-            self.render_window.Render()
+        for actor in self.current_actors.values():
+            actor.GetProperty().SetColor(color.redF(), color.greenF(), color.blueF())
+        self.render_window.Render()
     
     def set_wireframe_mode(self, enabled):
         """设置线框模式"""
-        if self.current_actors:
-            for actor in self.current_actors:
-                if enabled:
-                    actor.GetProperty().SetRepresentationToWireframe()
-                else:
-                    actor.GetProperty().SetRepresentationToSurface()
-            self.render_window.Render()
+        for actor in self.current_actors.values():
+            if enabled:
+                actor.GetProperty().SetRepresentationToWireframe()
+            else:
+                actor.GetProperty().SetRepresentationToSurface()
+        self.render_window.Render()
     
     def set_transparency(self, value):
         """设置透明度"""
-        if self.current_actors:
-            opacity = value / 100.0
-            for actor in self.current_actors:
-                actor.GetProperty().SetOpacity(opacity)
-            self.render_window.Render()
+        opacity = value / 100.0
+        for actor in self.current_actors.values():
+            actor.GetProperty().SetOpacity(opacity)
+        self.render_window.Render()
 
     def add_corner_axes(self, style="axes"):
         """
@@ -260,8 +253,6 @@ class STLViewer3D(QWidget):
         camera.SetViewUp(0, 0, 1)      # Z轴向上
         self.renderer.ResetCamera()
         self.render_window.Render()
-        if self.polydata:
-                self.current_actors.append(self.rendering_tools.create_outline(self.polydata))
 
     def update_model_display(self, new_polydata):
         """更新模型显示"""
@@ -307,7 +298,22 @@ class STLViewer3D(QWidget):
         if self.polydata:
             self.polydata = self.processing_tools.clean_model(self.polydata)
             self.update_model_display(self.polydata)
-    
+
+    def create_outline(self):
+        """创建模型轮廓"""
+        print("Creating outline...")
+        if self.polydata:
+            outline_actor = self.rendering_tools.create_outline(self.polydata)
+            self.current_actors['outline'] = outline_actor
+            self.render_window.Render()
+
+    def remove_outline(self):
+        """移除模型轮廓"""
+        print("Removing outline...")
+        outline_actor = self.current_actors.pop('outline', None)
+        if outline_actor:
+            self.renderer.RemoveActor(outline_actor)
+            self.render_window.Render()
 
     def vtk_control(self, key):
         """设置键盘控制"""
