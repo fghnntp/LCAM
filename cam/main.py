@@ -1,3 +1,4 @@
+#%%
 import sys
 import os
 import platform
@@ -65,3 +66,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# %%

@@ -192,17 +192,21 @@ class MainWindow(QMainWindow):
         left_layout = QVBoxLayout(left_widget)
         
         # 创建标签页
-        tab_widget = QTabWidget()
+        self.left_tab_widget = QTabWidget()
         
         # 文件树标签页
         self.file_tree = FileTreeWidget()
-        tab_widget.addTab(self.file_tree, "文件树")
+        self.left_tab_widget.addTab(self.file_tree, "文件树")
         
         # 最近文件标签页
         self.recent_files_list = RecentFilesList()
-        tab_widget.addTab(self.recent_files_list, "最近文件")
+        self.left_tab_widget.addTab(self.recent_files_list, "最近文件")
         
-        left_layout.addWidget(tab_widget)
+        left_layout.addWidget(self.left_tab_widget)
+
+        from wins.cam_manager import CAMManager
+        self.cam_manager = CAMManager()
+        self.left_tab_widget.addTab(self.cam_manager, "工艺管理")
         
         return left_widget
     
@@ -278,7 +282,7 @@ class MainWindow(QMainWindow):
         reset_btn = QPushButton("重置视角")
         reset_btn.clicked.connect(self.reset_camera)
         toolbar.addWidget(reset_btn)
-    
+
     def setup_statusbar(self):
         """设置状态栏"""
         self.status_bar = QStatusBar()
@@ -505,4 +509,3 @@ class MainWindow(QMainWindow):
         """关闭事件"""
         # 保存设置等清理工作
         event.accept()
-
