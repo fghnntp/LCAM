@@ -34,7 +34,7 @@ def check_platform():
         return system
 
 from PyQt5.QtWidgets import QApplication
-from wins.mainwindow import STLManagerMainWindow
+from wins.mainwindow import MainWindow
 
 def main():
     """主函数"""
@@ -51,7 +51,7 @@ def main():
     app.setOrganizationName("CAM")
     
     # 创建并显示主窗口
-    window = STLManagerMainWindow()
+    window = MainWindow()
     primary_screen = app.primaryScreen()
     screen_rect = primary_screen.availableGeometry()
     window.setGeometry(int(screen_rect.x() + screen_rect.width()*0.05),
