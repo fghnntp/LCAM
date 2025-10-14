@@ -10,13 +10,13 @@ from PyQt5.QtGui import QIcon, QPalette, QColor
 import vtk
 from vtk.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
 from vtk.util.colors import *
-from vtk_axis_show import *
+from vtk_viewer.vtk_axis_show import *
 
-from stl_tools.advanced_rendering import AdvancedRendering
-from stl_tools.measurement_tools import MeasurementTools
-from stl_tools.model_analysis import ModelAnalysis
-from stl_tools.model_processing import ModelProcessing
-from stl_tools.visualization_enhancements import VisualizationEnhancements
+from vtk_viewer.advanced_rendering import AdvancedRendering
+from vtk_viewer.measurement_tools import MeasurementTools
+from vtk_viewer.model_analysis import ModelAnalysis
+from vtk_viewer.model_processing import ModelProcessing
+from vtk_viewer.visualization_enhancements import VisualizationEnhancements
 
 class STLViewer3D(QWidget):
     """3D STL 查看器组件"""
@@ -34,6 +34,8 @@ class STLViewer3D(QWidget):
         self.mapper = None
         self.actor = None
         self.polydata = None
+
+        self.cl_data = None
 
         self.center_axes_widget = []
 
@@ -359,7 +361,7 @@ class STLViewer3D(QWidget):
     def tool_path_generation(self, toolpath_data, postprocessor_data):
         """刀路生成"""
         print("Starting tool path generation...")
-        from cam_processor import CAMProcessor
+        from cam_lib.cam_processor import CAMProcessor
         process = CAMProcessor()
         self.cl_poly = process.load_stl_file(self.current_file)
         process.set_cutter("ball", 10, 10)
@@ -401,11 +403,25 @@ class STLViewer3D(QWidget):
         actor.SetMapper(mapper)
         self.renderer.AddActor(actor)
         self.current_actors['toolpath'] = actor
+
+        print("Tool path rendering completed.")
         #self.SetColor(color)
-
-        return self.cl_data
     
-
+    def generate_nc_code(self, filename):
+        """生成NC代码"""
+        if self.cl_data is None:
+            print("No CL data available for NC code generation.")
+            return False
+        
+        print(f"Generating NC code to {filename}...")
+        from cam_lib.post_processor import PostProcessor
+        post = PostProcessor(self.cl_data, output_file=filename)
+        success = post.generate_nc_code(feed_rate=200, plunge_rate=100, safe_height=5)
+        if success:
+            print(f"NC code generated successfully: {filename}")
+        else:
+            print("Failed to generate NC code.")
+        return success
 
     def vtk_control(self, key):
         """设置键盘控制"""

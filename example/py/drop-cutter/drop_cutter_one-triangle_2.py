@@ -1,3 +1,4 @@
+# %%
 from opencamlib import ocl, pyocl, camvtk
 import math
 
@@ -74,3 +75,5 @@ if __name__ == "__main__":
     myscreen.render()
     myscreen.iren.Start()
     #raw_input("Press Enter to terminate") 
+
+# %%

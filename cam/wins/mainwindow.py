@@ -10,7 +10,7 @@ from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout,
                              QComboBox, QLineEdit)
 from PyQt5.QtCore import Qt, QSize, pyqtSignal
 from PyQt5.QtGui import QIcon, QPalette, QColor
-from stl_viewer import STLViewer3D
+from vtk_viewer.stl_viewer import STLViewer3D
 from PyQt5.QtGui import QDoubleValidator
 
 from PyQt5.QtCore import QThread, pyqtSignal

@@ -1,4 +1,5 @@
 
+# %%
 # simple parallel finish toolpath example
 # Anders Wallin 2014-02-23
 
@@ -213,3 +214,5 @@ if __name__ == "__main__":
     write_zig_gcode_file( stlfile, surface.size() , t1, n_raw ,tol,t2,n_filtered, toolpaths )
     # and/or visualize with VTK
     vtk_visualize_parallel_finish_zig(stlfile, toolpaths)
+
+# %%

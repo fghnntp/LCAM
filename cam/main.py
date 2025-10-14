@@ -34,7 +34,7 @@ def check_platform():
         return system
 
 from PyQt5.QtWidgets import QApplication
-from mainwindow import STLManagerMainWindow
+from wins.mainwindow import STLManagerMainWindow
 
 def main():
     """主函数"""
