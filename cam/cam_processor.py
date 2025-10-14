@@ -86,6 +86,7 @@ class CAMProcessor():
             self.batch_drop_cutter.appendPoint(point)
         
         # 执行计算
+        print("开始计算刀具路径...")
         start_time = time.time()
         self.batch_drop_cutter.run()
         end_time = time.time()

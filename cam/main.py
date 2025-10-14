@@ -209,6 +209,7 @@ class FileTreeWidget(QTreeWidget):
 class ToolManager(QWidget):
     """工具管理面板"""
     start_toolpath_generation = pyqtSignal(dict, dict)
+    start_nc_generation = pyqtSignal(str)
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setup_ui()
@@ -285,6 +286,10 @@ class ToolManager(QWidget):
         self.generate_path_btn = QPushButton("生成刀路")
         layout.addWidget(self.generate_path_btn)
         self.generate_path_btn.clicked.connect(self.on_generate_toolpath)
+
+        self.generate_nc_btn = QPushButton("生成NC代码")
+        layout.addWidget(self.generate_nc_btn)
+        self.generate_nc_btn.clicked.connect(self.on_generate_nc)
 
         layout.addStretch()
         
@@ -374,6 +379,14 @@ class ToolManager(QWidget):
         # 发出信号，传递参数
         self.start_toolpath_generation.emit(tool_params, drop_cutter_params)
         self.show_message("信息", "已开始生成刀路，请稍候...")
+    
+    def on_generate_nc(self):
+        """生成NC代码"""
+        options = QFileDialog.Options()
+        file_path, _ = QFileDialog.getSaveFileName(self, "保存NC代码", "", "NC Files (*.nc);;All Files (*)", options=options)
+        if file_path:
+            self.start_nc_generation.emit(file_path)
+            self.show_message("信息", f"已开始生成NC代码，保存到: {file_path}")
 
 
 class ControlPanel(QWidget):
@@ -675,7 +688,8 @@ class STLManagerMainWindow(QMainWindow):
         splitter.addWidget(self.tab_widget)
 
         self.tool_manager.start_toolpath_generation.connect(self.start_calculation)
-        
+    
+        self.tool_manager.start_nc_generation.connect(self.start_nc_generation)
         # 设置分割器比例
         splitter.setSizes([300, 800, 300])
         
@@ -692,7 +706,16 @@ class STLManagerMainWindow(QMainWindow):
         # 创建工作线程
         self.worker = WorkerThread(self.viewer_3d.tool_path_generation, tool_params, drop_cutter_params)
         self.worker.start()
-        print("计算完成")
+        print("计算刀路完成")
+
+    def start_nc_generation(self, file_path):
+        """开始生成NC代码"""
+        print("开始生成NC代码...")
+        print("保存路径:", file_path)
+        # 创建工作线程
+        self.worker = WorkerThread(self.viewer_3d.generate_nc_code, file_path)
+        self.worker.start()
+        print("NC代码生成完成")
     
     def create_left_panel(self):
         """创建左侧面板"""
