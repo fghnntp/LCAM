@@ -423,6 +423,58 @@ class STLViewer3D(QWidget):
             print("Failed to generate NC code.")
         return success
 
+    def create_cube_workpiece(self):
+        """创建立方体工件"""
+
+        outline = vtk.vtkOutlineFilter()
+        outline.SetInputData(self.polydata)
+        
+        outline_mapper = vtk.vtkPolyDataMapper()
+        outline_mapper.SetInputConnection(outline.GetOutputPort())
+        
+        outline_actor = vtk.vtkActor()
+        outline_actor.SetMapper(outline_mapper)
+        outline_actor.GetProperty().SetColor(1, 1, 1)
+        outline_actor.GetProperty().SetLineWidth(2)
+        
+        self.renderer.AddActor(outline_actor)
+
+
+        self.update_status("创建工件...")
+        
+        # 创建立方体
+        cube = vtk.vtkCubeSource()
+        cube.SetXLength(100)
+        cube.SetYLength(100)
+        cube.SetZLength(50)
+        cube.Update()
+        
+        self.workpiece_data = cube.GetOutput()
+        self.original_workpiece = self.workpiece_data
+        
+        # 创建mapper和actor
+        workpiece_mapper = vtk.vtkPolyDataMapper()
+        workpiece_mapper.SetInputData(self.workpiece_data)
+        
+        self.workpiece_actor = vtk.vtkActor()
+        self.workpiece_actor.SetMapper(workpiece_mapper)
+        self.workpiece_actor.GetProperty().SetColor(0.8, 0.8, 0.9)
+        self.workpiece_actor.GetProperty().SetOpacity(0.8)
+        
+        self.renderer.AddActor(self.workpiece_actor)
+        
+        # 创建刀具几何
+        self.update_tool_geometry()
+        
+        # 启用按钮
+        self.start_btn.setEnabled(True)
+        self.single_cut_btn.setEnabled(True)
+        self.reset_btn.setEnabled(True)
+        
+        self.update_volume_display()
+        self.render_window.Render()
+        self.update_status("工件创建完成")
+
     def vtk_control(self, key):
         """设置键盘控制"""
         if key == 's':  # 显示统计信息

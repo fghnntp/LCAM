@@ -1,0 +1,18 @@
+[project]
+name = "cam"
+version = "0.1.0"
+description = "lcam"
+authors = [
+    {name = "liuly",email = "fghnntp@hotmail.com"}
+]
+readme = "README.md"
+requires-python = "^3.11"
+dependencies = [
+    "vtk (>=9.5.2,<10.0.0)",
+    "opencamlib (>=2023.1.11,<2024.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
