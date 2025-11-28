@@ -405,8 +405,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
 def main():
     # HiDPI 友好
-    QtGui.QGuiApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling)
-    QtGui.QGuiApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps)
+    # QtGui.QGuiApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling)
+    # QtGui.QGuiApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps)
 
     app = QtWidgets.QApplication(sys.argv)
     w = MainWindow()
